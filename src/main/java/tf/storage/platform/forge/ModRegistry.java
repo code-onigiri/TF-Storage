@@ -9,11 +9,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraftforge.common.extensions.IForgeMenuType;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import tf.storage.platform.forge.crafting.PreserveNbtRecipe;
 import tf.storage.platform.forge.crafting.PreserveNbtRecipeSerializer;
 import tf.storage.platform.forge.item.TFUnitItem;
@@ -31,83 +30,83 @@ import tf.storage.platform.forge.menu.ChestMenu;
 public class ModRegistry {
     
     // Deferred Registers
-    public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, TFStorageMod.MOD_ID);
-    public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, TFStorageMod.MOD_ID);
-    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, TFStorageMod.MOD_ID);
-    public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(ForgeRegistries.MENU_TYPES, TFStorageMod.MOD_ID);
-    public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(ForgeRegistries.RECIPE_SERIALIZERS, TFStorageMod.MOD_ID);
+    public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(Registries.ITEM, TFStorageMod.MOD_ID);
+    public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(Registries.BLOCK, TFStorageMod.MOD_ID);
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, TFStorageMod.MOD_ID);
+    public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, TFStorageMod.MOD_ID);
+    public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, TFStorageMod.MOD_ID);
     public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, TFStorageMod.MOD_ID);
     
     // ==================== Items ====================
     
     // TF单元 (存储卡) - 4种容量等级
-    public static final RegistryObject<Item> TF_UNIT_6B = ITEMS.register("tfunit_6b", 
+    public static final DeferredHolder<Item, TFUnitItem> TF_UNIT_6B = ITEMS.register("tfunit_6b", 
         () -> new TFUnitItem(TFUnitItem.Tier.TIER_6B, new Item.Properties().stacksTo(64)));
-    public static final RegistryObject<Item> TF_UNIT_8B = ITEMS.register("tfunit_8b", 
+    public static final DeferredHolder<Item, TFUnitItem> TF_UNIT_8B = ITEMS.register("tfunit_8b", 
         () -> new TFUnitItem(TFUnitItem.Tier.TIER_8B, new Item.Properties().stacksTo(64)));
-    public static final RegistryObject<Item> TF_UNIT_10B = ITEMS.register("tfunit_10b", 
+    public static final DeferredHolder<Item, TFUnitItem> TF_UNIT_10B = ITEMS.register("tfunit_10b", 
         () -> new TFUnitItem(TFUnitItem.Tier.TIER_10B, new Item.Properties().stacksTo(64)));
-    public static final RegistryObject<Item> TF_UNIT_12B = ITEMS.register("tfunit_12b", 
+    public static final DeferredHolder<Item, TFUnitItem> TF_UNIT_12B = ITEMS.register("tfunit_12b", 
         () -> new TFUnitItem(TFUnitItem.Tier.TIER_12B, new Item.Properties().stacksTo(64)));
     
     // TF包 - 2种等级
-    public static final RegistryObject<Item> TF_BAG = ITEMS.register("tfbag", 
+    public static final DeferredHolder<Item, TFBagItem> TF_BAG = ITEMS.register("tfbag", 
         () -> new TFBagItem(TFBagItem.Tier.TIER_1, new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> TF_BAG_LARGE = ITEMS.register("tfbag_large", 
+    public static final DeferredHolder<Item, TFBagItem> TF_BAG_LARGE = ITEMS.register("tfbag_large", 
         () -> new TFBagItem(TFBagItem.Tier.TIER_2, new Item.Properties().stacksTo(1)));
     
     // 核心材料物品
-    public static final RegistryObject<Item> SYCORE = ITEMS.register("sycore", 
+    public static final DeferredHolder<Item, CoreItem> SYCORE = ITEMS.register("sycore", 
         () -> new CoreItem(new Item.Properties()));
-    public static final RegistryObject<Item> EDCORE = ITEMS.register("edcore", 
+    public static final DeferredHolder<Item, CoreItem> EDCORE = ITEMS.register("edcore", 
         () -> new CoreItem(new Item.Properties()));
-    public static final RegistryObject<Item> TFCORE = ITEMS.register("tfcore", 
+    public static final DeferredHolder<Item, CoreItem> TFCORE = ITEMS.register("tfcore", 
         () -> new CoreItem(new Item.Properties()));
     
     // ==================== Blocks ====================
     
     // TF箱子 - 4种等级
-    public static final RegistryObject<Block> TF_CHEST_0 = BLOCKS.register("tf_chest_0",
+    public static final DeferredHolder<Block, TFChestBlock> TF_CHEST_0 = BLOCKS.register("tf_chest_0",
         () -> new TFChestBlock(TFChestBlock.Tier.TIER_0));
-    public static final RegistryObject<Block> TF_CHEST_1 = BLOCKS.register("tf_chest_1",
+    public static final DeferredHolder<Block, TFChestBlock> TF_CHEST_1 = BLOCKS.register("tf_chest_1",
         () -> new TFChestBlock(TFChestBlock.Tier.TIER_1));
-    public static final RegistryObject<Block> TF_CHEST_2 = BLOCKS.register("tf_chest_2",
+    public static final DeferredHolder<Block, TFChestBlock> TF_CHEST_2 = BLOCKS.register("tf_chest_2",
         () -> new TFChestBlock(TFChestBlock.Tier.TIER_2));
-    public static final RegistryObject<Block> TF_CHEST_3 = BLOCKS.register("tf_chest_3",
+    public static final DeferredHolder<Block, TFChestBlock> TF_CHEST_3 = BLOCKS.register("tf_chest_3",
         () -> new TFChestBlock(TFChestBlock.Tier.TIER_3));
     
     // TF箱子方块物品
-    public static final RegistryObject<Item> TF_CHEST_0_ITEM = ITEMS.register("tf_chest_0",
+    public static final DeferredHolder<Item, net.minecraft.world.item.BlockItem> TF_CHEST_0_ITEM = ITEMS.register("tf_chest_0",
         () -> new net.minecraft.world.item.BlockItem(TF_CHEST_0.get(), new Item.Properties()));
-    public static final RegistryObject<Item> TF_CHEST_1_ITEM = ITEMS.register("tf_chest_1",
+    public static final DeferredHolder<Item, net.minecraft.world.item.BlockItem> TF_CHEST_1_ITEM = ITEMS.register("tf_chest_1",
         () -> new net.minecraft.world.item.BlockItem(TF_CHEST_1.get(), new Item.Properties()));
-    public static final RegistryObject<Item> TF_CHEST_2_ITEM = ITEMS.register("tf_chest_2",
+    public static final DeferredHolder<Item, net.minecraft.world.item.BlockItem> TF_CHEST_2_ITEM = ITEMS.register("tf_chest_2",
         () -> new net.minecraft.world.item.BlockItem(TF_CHEST_2.get(), new Item.Properties()));
-    public static final RegistryObject<Item> TF_CHEST_3_ITEM = ITEMS.register("tf_chest_3",
+    public static final DeferredHolder<Item, net.minecraft.world.item.BlockItem> TF_CHEST_3_ITEM = ITEMS.register("tf_chest_3",
         () -> new net.minecraft.world.item.BlockItem(TF_CHEST_3.get(), new Item.Properties()));
     
     // ==================== Block Entities ====================
     
-    public static final RegistryObject<BlockEntityType<TFChestBlockEntity>> TF_CHEST_BE = BLOCK_ENTITIES.register("tf_chest",
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TFChestBlockEntity>> TF_CHEST_BE = BLOCK_ENTITIES.register("tf_chest",
         () -> BlockEntityType.Builder.of(TFChestBlockEntity::new, 
             TF_CHEST_0.get(), TF_CHEST_1.get(), TF_CHEST_2.get(), TF_CHEST_3.get()).build(null));
     
     // ==================== Menus ====================
     
-    public static final RegistryObject<MenuType<ChestMenu>> TF_CHEST_MENU = MENUS.register("tf_chest",
-        () -> IForgeMenuType.create(ChestMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<ChestMenu>> TF_CHEST_MENU = MENUS.register("tf_chest",
+        () -> IMenuTypeExtension.create(ChestMenu::new));
 
-    public static final RegistryObject<MenuType<BagMenu>> TF_BAG_MENU = MENUS.register("tf_bag",
-        () -> IForgeMenuType.create(BagMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<BagMenu>> TF_BAG_MENU = MENUS.register("tf_bag",
+        () -> IMenuTypeExtension.create(BagMenu::new));
 
     // ==================== Recipes ====================
 
-    public static final RegistryObject<RecipeSerializer<PreserveNbtRecipe>> PRESERVE_NBT_RECIPE = RECIPE_SERIALIZERS.register("preserve_nbt",
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<PreserveNbtRecipe>> PRESERVE_NBT_RECIPE = RECIPE_SERIALIZERS.register("preserve_nbt",
         PreserveNbtRecipeSerializer::new);
     
     // ==================== Creative Tab ====================
     
-    public static final RegistryObject<CreativeModeTab> TF_STORAGE_TAB = CREATIVE_TABS.register("tfstorage_tab",
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TF_STORAGE_TAB = CREATIVE_TABS.register("tfstorage_tab",
         () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.tfstorage"))
             .icon(() -> new ItemStack(TF_BAG.get()))

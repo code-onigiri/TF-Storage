@@ -7,8 +7,12 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.Holder;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraftforge.items.IItemHandler;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.neoforged.neoforge.items.IItemHandler;
 
 /**
  * A slot specifically for armor items.
@@ -61,7 +65,8 @@ public class ArmorSlot extends GenericSlot {
     @Override
     public boolean mayPickup(Player player) {
         ItemStack stack = this.getItem();
-        return (stack.isEmpty() || player.isCreative() || !EnchantmentHelper.hasBindingCurse(stack)) 
+        boolean hasBindingCurse = !stack.isEmpty() && EnchantmentHelper.has(stack, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE);
+        return (stack.isEmpty() || player.isCreative() || !hasBindingCurse) 
                && super.mayPickup(player);
     }
 

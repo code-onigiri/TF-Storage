@@ -3,6 +3,7 @@ package tf.storage.platform.forge.item;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -14,14 +15,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.IItemHandlerModifiable;
-import net.minecraftforge.items.wrapper.CombinedInvWrapper;
-import net.minecraftforge.items.wrapper.EmptyHandler;
-import net.minecraftforge.items.wrapper.InvWrapper;
-import net.minecraftforge.items.wrapper.PlayerOffhandInvWrapper;
-import net.minecraftforge.items.wrapper.RangedWrapper;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraft.world.item.component.CustomData;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.items.wrapper.CombinedInvWrapper;
+import net.neoforged.neoforge.items.wrapper.EmptyItemHandler;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.items.wrapper.PlayerOffhandInvWrapper;
+import net.neoforged.neoforge.items.wrapper.RangedWrapper;
 import tf.storage.core.util.NBTHelper;
 import tf.storage.core.util.CardHelper;
 import tf.storage.core.util.StackHelper;
@@ -96,10 +97,9 @@ public class TFBagItem extends Item {
             NBTHelper.getUUIDFromItemStack(stack, "UUID", true);
 
             if (player instanceof ServerPlayer serverPlayer) {
-                net.minecraftforge.network.NetworkHooks.openScreen(
-                    serverPlayer,
+                serverPlayer.openMenu(
                     new tf.storage.platform.forge.menu.provider.BagMenuProvider(stack),
-                    buf -> buf.writeItem(stack)
+                    buf -> ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, stack)
                 );
             }
         }
@@ -122,10 +122,10 @@ public class TFBagItem extends Item {
     public Component getName(ItemStack stack) {
         ItemStack memoryCardStack = CardHelper.getSelectedMemoryCardStack(stack);
         
-        if (!memoryCardStack.isEmpty() && memoryCardStack.getTag() != null) {
+        if (!memoryCardStack.isEmpty() && NBTHelper.getRootCompoundTag(memoryCardStack, false) != null) {
             Component itemName = super.getName(stack);
             
-            if (memoryCardStack.hasCustomHoverName()) {
+            if (memoryCardStack.get(DataComponents.CUSTOM_NAME) != null) {
                 return Component.literal(itemName.getString() + " ")
                     .append(Component.literal("\u00A7a\u00A7o" + memoryCardStack.getHoverName().getString() + "\u00A7r"));
             }
@@ -137,10 +137,10 @@ public class TFBagItem extends Item {
     }
     
     @Override
-    public void appendHoverText(ItemStack containerStack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(containerStack, level, tooltip, flag);
+    public void appendHoverText(ItemStack containerStack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(containerStack, context, tooltip, flag);
         
-        if (containerStack.getTag() == null) {
+        if (!containerStack.has(DataComponents.CUSTOM_DATA)) {
             return;
         }
         
@@ -186,7 +186,7 @@ public class TFBagItem extends Item {
             int max = getMaxMemoryCards(containerStack);
             
             if (!memoryCardStack.isEmpty()) {
-                String dName = memoryCardStack.hasCustomHoverName() ? 
+                String dName = memoryCardStack.get(DataComponents.CUSTOM_NAME) != null ? 
                     preWhite + "\u00A7o" + memoryCardStack.getHoverName().getString() + rst + " " : "";
                 tooltip.add(Component.literal(String.format("%s %s(%s%d%s / %s%d%s)", 
                     Component.translatable("tfstorage.tooltip.item.selectedmemorycard.short").getString(),
@@ -217,11 +217,12 @@ public class TFBagItem extends Item {
      * 检查TF包是否可以打开
      */
     public static boolean bagIsOpenable(ItemStack stack) {
-        if (stack.getTag() == null) {
+        CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+        if (customData == null) {
             return true;
         }
         
-        CompoundTag tfBagTag = stack.getTag().getCompound("TFBag");
+        CompoundTag tfBagTag = customData.copyTag().getCompound("TFBag");
         if (tfBagTag.getBoolean("DisableOpen")) {
             return false;
         }
@@ -577,7 +578,7 @@ public class TFBagItem extends Item {
     private static IItemHandler getWrappedEnabledInv(ItemStack stack, IItemHandlerModifiable baseInv) {
         ItemStack cardStack = CardHelper.getSelectedMemoryCardStack(stack);
         if (cardStack.isEmpty()) {
-            return EmptyHandler.INSTANCE;
+            return EmptyItemHandler.INSTANCE;
         }
 
         if (!(stack.getItem() instanceof TFBagItem bagItem) || bagItem.getTier() != Tier.TIER_2) {
@@ -599,7 +600,7 @@ public class TFBagItem extends Item {
             }
         }
 
-        return inv != null ? inv : EmptyHandler.INSTANCE;
+        return inv != null ? inv : EmptyItemHandler.INSTANCE;
     }
 }
     

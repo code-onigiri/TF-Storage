@@ -1,11 +1,12 @@
 package tf.storage.platform.forge.inventory.handler;
 
 import javax.annotation.Nonnull;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.util.INBTSerializable;
-import net.minecraftforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.common.util.INBTSerializable;
+import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import tf.storage.core.inventory.IItemHandlerSelective;
 import tf.storage.core.inventory.IItemHandlerSize;
 import tf.storage.core.util.NBTHelper;
@@ -75,7 +76,7 @@ public class BasicHandler implements IItemHandlerModifiable, INBTSerializable<Co
             // If slot is full, or items are different
             if (existingStackSize >= max ||
                 !ItemStack.isSameItem(stack, existingStack) ||
-                !ItemStack.isSameItemSameTags(stack, existingStack)) {
+                !ItemStack.isSameItemSameComponents(stack, existingStack)) {
                 return stack;
             }
         }
@@ -146,12 +147,12 @@ public class BasicHandler implements IItemHandlerModifiable, INBTSerializable<Co
     }
 
     @Override
-    public CompoundTag serializeNBT() {
+    public CompoundTag serializeNBT(HolderLookup.Provider registries) {
         return NBTHelper.writeItemsToTag(new CompoundTag(), this.items, this.tagName);
     }
 
     @Override
-    public void deserializeNBT(CompoundTag nbt) {
+    public void deserializeNBT(HolderLookup.Provider registries, CompoundTag nbt) {
         NBTHelper.readStoredItemsFromTag(nbt, this.items, this.tagName);
     }
 

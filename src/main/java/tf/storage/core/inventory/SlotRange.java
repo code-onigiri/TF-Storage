@@ -1,6 +1,6 @@
 package tf.storage.core.inventory;
 
-import net.minecraftforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 
 /**
  * SlotRange - 槽位范围管理类

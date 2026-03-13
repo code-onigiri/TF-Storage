@@ -12,14 +12,14 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.IItemHandlerModifiable;
-import net.minecraftforge.items.SlotItemHandler;
-import net.minecraftforge.items.wrapper.CombinedInvWrapper;
-import net.minecraftforge.items.wrapper.InvWrapper;
-import net.minecraftforge.items.wrapper.PlayerArmorInvWrapper;
-import net.minecraftforge.items.wrapper.PlayerOffhandInvWrapper;
-import net.minecraftforge.items.wrapper.RangedWrapper;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.items.SlotItemHandler;
+import net.neoforged.neoforge.items.wrapper.CombinedInvWrapper;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.items.wrapper.PlayerArmorInvWrapper;
+import net.neoforged.neoforge.items.wrapper.PlayerOffhandInvWrapper;
+import net.neoforged.neoforge.items.wrapper.RangedWrapper;
 import tf.storage.platform.forge.network.ModNetworking;
 import tf.storage.platform.forge.network.packets.SyncSlotPacket;
 import tf.storage.platform.forge.network.packets.SyncMultipleSlotsPacket;
@@ -258,7 +258,7 @@ public abstract class BaseMenu extends AbstractContainerMenu {
                         syncSlotToClient(slotNum);
                         syncCursorStackToClient();
                         return;
-                    } else if (ItemStack.isSameItemSameTags(slotStack, cursorStack)) {
+                    } else if (ItemStack.isSameItemSameComponents(slotStack, cursorStack)) {
                         int slotLimit = clickedSlot.getMaxStackSize(cursorStack);
                         int spaceAvailable = slotLimit - slotStack.getCount();
 
@@ -278,7 +278,7 @@ public abstract class BaseMenu extends AbstractContainerMenu {
                     } else {
                         return;
                     }
-                } else if (!cursorStack.isEmpty() && !slotStack.isEmpty() && ItemStack.isSameItemSameTags(slotStack, cursorStack)) {
+                } else if (!cursorStack.isEmpty() && !slotStack.isEmpty() && ItemStack.isSameItemSameComponents(slotStack, cursorStack)) {
                     int slotLimit = clickedSlot.getMaxStackSize(cursorStack);
                     if (slotLimit > cursorStack.getMaxStackSize()) {
                         int spaceAvailable = slotLimit - slotStack.getCount();

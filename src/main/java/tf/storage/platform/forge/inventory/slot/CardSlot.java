@@ -1,7 +1,7 @@
 package tf.storage.platform.forge.inventory.slot;
 
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 import tf.storage.core.inventory.IItemHandlerSelective;
 import tf.storage.platform.forge.item.TFUnitItem;
 

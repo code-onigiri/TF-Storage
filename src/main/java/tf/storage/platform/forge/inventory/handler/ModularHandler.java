@@ -2,8 +2,8 @@ package tf.storage.platform.forge.inventory.handler;
 
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.items.IItemHandler;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
 import tf.storage.platform.forge.item.TFBagItem;
 import tf.storage.core.util.StackHelper;
 import tf.storage.core.util.NBTHelper;
@@ -36,7 +36,7 @@ public class ModularHandler extends ItemHandler {
         this.containerUUID = NBTHelper.getUUIDFromItemStack(containerStack, "UUID", true);
         
         IItemHandler hostInv = player != null ?
-                player.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null) : null;
+                player.getCapability(Capabilities.ItemHandler.ENTITY) : null;
         
         if (this.containerUUID != null) {
             boolean hostSet = false;

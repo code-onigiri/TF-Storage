@@ -12,7 +12,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraftforge.items.SlotItemHandler;
+import net.neoforged.neoforge.items.SlotItemHandler;
 import tf.storage.core.inventory.IItemHandlerSize;
 import tf.storage.core.util.TextFormatter;
 import net.minecraft.world.entity.player.Inventory;
@@ -112,7 +112,7 @@ public class ChestScreen extends AbstractContainerScreen<ChestMenu> {
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics);
+        this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.renderTooltip(guiGraphics, mouseX, mouseY);
         renderLargeStackOverlays(guiGraphics);
@@ -253,18 +253,18 @@ public class ChestScreen extends AbstractContainerScreen<ChestMenu> {
 
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (this.needsScrollbar) {
             int scrollableRows = this.totalRows - visibleRows;
             if (scrollableRows > 0) {
-                int direction = delta > 0 ? -1 : 1;
+                int direction = scrollY > 0 ? -1 : 1;
                 float step = 1.0f / (float) scrollableRows;
                 this.currentScroll = Math.max(0.0f, Math.min(1.0f, this.currentScroll + direction * step));
                 updateSlotPositions();
                 return true;
             }
         }
-        return super.mouseScrolled(mouseX, mouseY, delta);
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override

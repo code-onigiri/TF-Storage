@@ -6,13 +6,13 @@ import java.lang.reflect.Method;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.common.util.LazyOptional;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.network.PacketDistributor;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.network.PacketDistributor;
 import tf.storage.core.util.StackHelper;
 import tf.storage.platform.forge.TFStorageMod;
 import tf.storage.platform.forge.item.TFBagItem;
@@ -52,8 +52,7 @@ public final class CuriosCompat {
             Class<?> curiosApi = Class.forName(CURIOS_API);
             Method getCuriosInventory = curiosApi.getMethod("getCuriosInventory", LivingEntity.class);
             Object lazy = getCuriosInventory.invoke(null, player);
-            if (lazy instanceof LazyOptional<?> lazyOptional) {
-                Optional<?> handlerOpt = lazyOptional.resolve();
+            if (lazy instanceof Optional<?> handlerOpt) {
                 if (handlerOpt.isEmpty()) {
                     return null;
                 }
@@ -109,14 +108,11 @@ public final class CuriosCompat {
             Constructor<?> ctor = packetClass.getConstructor(ItemStack.class);
             Object packet = ctor.newInstance(carried == null ? ItemStack.EMPTY : carried);
 
-            Class<?> netClass = Class.forName(CURIOS_NET);
-            Field instanceField = netClass.getField("INSTANCE");
-            Object channel = instanceField.get(null);
-
-            Method send = channel.getClass().getMethod("send", PacketDistributor.PacketTarget.class,
-                Object.class);
-            send.invoke(channel, PacketDistributor.SERVER.noArg(), packet);
-            return true;
+            if (packet instanceof CustomPacketPayload payload) {
+                PacketDistributor.sendToServer(payload);
+                return true;
+            }
+            return false;
         } catch (Throwable t) {
             TFStorageMod.LOGGER.debug("Curios compat: failed to open curios screen", t);
             return false;

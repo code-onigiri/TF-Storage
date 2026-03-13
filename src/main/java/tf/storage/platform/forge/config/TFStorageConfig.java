@@ -1,13 +1,13 @@
 package tf.storage.platform.forge.config;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 public final class TFStorageConfig {
-    public static final ForgeConfigSpec CLIENT_SPEC;
+    public static final ModConfigSpec CLIENT_SPEC;
     public static final Client CLIENT;
 
     static {
-        ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
+        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         CLIENT = new Client(builder);
         CLIENT_SPEC = builder.build();
     }
@@ -16,9 +16,9 @@ public final class TFStorageConfig {
     }
 
     public static final class Client {
-        public final ForgeConfigSpec.BooleanValue tfBagOpenRequiresSneak;
+        public final ModConfigSpec.BooleanValue tfBagOpenRequiresSneak;
 
-        private Client(ForgeConfigSpec.Builder builder) {
+        private Client(ModConfigSpec.Builder builder) {
             builder.push("client");
             tfBagOpenRequiresSneak = builder
                 .comment("Invert the sneak behavior when opening TF Bag instead of the vanilla inventory")

@@ -2,7 +2,7 @@ package tf.storage.core.util;
 
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 /**
  * ItemType - 物品类型封装类
@@ -39,7 +39,7 @@ public class ItemType
         int result = 1;
         
         if (!this.stack.isEmpty()) {
-            ResourceLocation rl = ForgeRegistries.ITEMS.getKey(this.stack.getItem());
+            ResourceLocation rl = BuiltInRegistries.ITEM.getKey(this.stack.getItem());
             result = prime * result + (rl != null ? rl.hashCode() : 0);
         }
         
@@ -82,7 +82,7 @@ public class ItemType
 
         if (this.checkNBT())
         {
-            return ItemStack.isSameItemSameTags(this.stack, other.stack);
+            return ItemStack.isSameItemSameComponents(this.stack, other.stack);
         }
 
         return true;
@@ -92,7 +92,7 @@ public class ItemType
     public String toString()
     {
         if (this.stack.isEmpty()) return "ItemType{EMPTY}";
-        ResourceLocation rl = ForgeRegistries.ITEMS.getKey(this.stack.getItem());
+        ResourceLocation rl = BuiltInRegistries.ITEM.getKey(this.stack.getItem());
         return rl != null ? rl.toString() : "unknown";
     }
 }

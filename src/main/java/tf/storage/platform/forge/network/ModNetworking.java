@@ -1,88 +1,73 @@
 package tf.storage.platform.forge.network;
 
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkRegistry;
-import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.network.simple.SimpleChannel;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+import net.neoforged.bus.api.SubscribeEvent;
 import tf.storage.platform.forge.TFStorageMod;
 import tf.storage.platform.forge.network.packets.ActionPacket;
 import tf.storage.platform.forge.network.packets.OpenBagPacket;
 import tf.storage.platform.forge.network.packets.SyncSlotPacket;
 import tf.storage.platform.forge.network.packets.SyncMultipleSlotsPacket;
 
-import java.util.Optional;
-
 /**
  * Network handler for TF Storage mod.
- * Uses SimpleChannel for packet registration and handling.
+ * Uses NeoForge 1.21.1 IPayload-based packet registration.
  */
 public class ModNetworking {
-    
-    private static final String PROTOCOL_VERSION = "1";
-    
-    public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-        ResourceLocation.parse(TFStorageMod.MOD_ID + ":main"),
-        () -> PROTOCOL_VERSION,
-        PROTOCOL_VERSION::equals,
-        PROTOCOL_VERSION::equals
-    );
-    
-    private static int packetId = 0;
-    
-    private static int nextId() {
-        return packetId++;
-    }
-    
-    public static void register() {
+
+    @SubscribeEvent
+    public static void register(RegisterPayloadHandlersEvent event) {
+        PayloadRegistrar registrar = event.registrar(TFStorageMod.MOD_ID);
+
         // Server-bound packets (client -> server)
-        CHANNEL.messageBuilder(ActionPacket.class, nextId(), NetworkDirection.PLAY_TO_SERVER)
-            .encoder(ActionPacket::encode)
-            .decoder(ActionPacket::decode)
-            .consumerMainThread(ActionPacket::handle)
-            .add();
-        
-        CHANNEL.messageBuilder(OpenBagPacket.class, nextId(), NetworkDirection.PLAY_TO_SERVER)
-            .encoder(OpenBagPacket::encode)
-            .decoder(OpenBagPacket::decode)
-            .consumerMainThread(OpenBagPacket::handle)
-            .add();
-        
+        registrar.playToServer(
+            ActionPacket.TYPE,
+            ActionPacket.STREAM_CODEC,
+            ActionPacket::handle
+        );
+
+        registrar.playToServer(
+            OpenBagPacket.TYPE,
+            OpenBagPacket.STREAM_CODEC,
+            OpenBagPacket::handle
+        );
+
         // Client-bound packets (server -> client)
-        CHANNEL.messageBuilder(SyncSlotPacket.class, nextId(), NetworkDirection.PLAY_TO_CLIENT)
-            .encoder(SyncSlotPacket::encode)
-            .decoder(SyncSlotPacket::decode)
-            .consumerMainThread(SyncSlotPacket::handle)
-            .add();
-        
-        CHANNEL.messageBuilder(SyncMultipleSlotsPacket.class, nextId(), NetworkDirection.PLAY_TO_CLIENT)
-            .encoder(SyncMultipleSlotsPacket::encode)
-            .decoder(SyncMultipleSlotsPacket::decode)
-            .consumerMainThread(SyncMultipleSlotsPacket::handle)
-            .add();
-        
+        registrar.playToClient(
+            SyncSlotPacket.TYPE,
+            SyncSlotPacket.STREAM_CODEC,
+            SyncSlotPacket::handle
+        );
+
+        registrar.playToClient(
+            SyncMultipleSlotsPacket.TYPE,
+            SyncMultipleSlotsPacket.STREAM_CODEC,
+            SyncMultipleSlotsPacket::handle
+        );
+
         TFStorageMod.LOGGER.info("TF Storage network packets registered");
     }
-    
+
     /**
      * Send a packet to a specific player.
      */
-    public static <MSG> void sendToPlayer(MSG message, ServerPlayer player) {
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), message);
+    public static <MSG extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> void sendToPlayer(MSG message, ServerPlayer player) {
+        PacketDistributor.sendToPlayer(player, message);
     }
-    
+
     /**
      * Send a packet to the server.
      */
-    public static <MSG> void sendToServer(MSG message) {
-        CHANNEL.sendToServer(message);
+    public static <MSG extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> void sendToServer(MSG message) {
+        PacketDistributor.sendToServer(message);
     }
-    
+
     /**
      * Send a packet to all players.
      */
-    public static <MSG> void sendToAll(MSG message) {
-        CHANNEL.send(PacketDistributor.ALL.noArg(), message);
+    public static <MSG extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> void sendToAll(MSG message) {
+        PacketDistributor.sendToAllPlayers(message);
     }
 }

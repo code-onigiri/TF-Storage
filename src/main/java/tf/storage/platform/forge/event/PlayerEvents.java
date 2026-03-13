@@ -18,14 +18,14 @@ import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.LogicalSide;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.ItemHandlerHelper;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.LogicalSide;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
 import tf.storage.platform.forge.TFStorageMod;
 import tf.storage.platform.forge.ModRegistry;
 import tf.storage.platform.forge.item.TFBagItem;
@@ -40,7 +40,7 @@ import tf.storage.core.util.StackHelper;
  * 
  * 适配 Minecraft 1.20.1
  */
-@Mod.EventBusSubscriber(modid = TFStorageMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+@EventBusSubscriber(modid = TFStorageMod.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
 public class PlayerEvents {
 
     /**
@@ -99,9 +99,9 @@ public class PlayerEvents {
     }
 
     @SubscribeEvent
-    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
-        if (event.side == LogicalSide.SERVER && event.phase == TickEvent.Phase.END) {
-            Player player = event.player;
+    public static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (true) {
+            Player player = event.getEntity();
 
             if (player == null || player.isDeadOrDying() || player.getInventory() == null) {
                 return;
@@ -167,9 +167,9 @@ public class PlayerEvents {
      * 自动拾取：当玩家拾取地面物品时，尝试放入TF包
      */
     @SubscribeEvent
-    public static void onEntityItemPickup(EntityItemPickupEvent event) {
-        Player player = event.getEntity();
-        ItemEntity entityItem = event.getItem();
+    public static void onEntityItemPickup(ItemEntityPickupEvent.Pre event) {
+        Player player = event.getPlayer();
+        ItemEntity entityItem = event.getItemEntity();
 
         if (player == null || entityItem == null || player.level().isClientSide) {
             return;
@@ -191,7 +191,7 @@ public class PlayerEvents {
 
         // 扫描Curios中的TF包
         if (tf.storage.platform.forge.compat.CuriosCompat.isLoaded()) {
-            net.minecraftforge.items.IItemHandler curiosInv = tf.storage.platform.forge.compat.CuriosCompat.getEquippedCurios(player);
+            net.neoforged.neoforge.items.IItemHandler curiosInv = tf.storage.platform.forge.compat.CuriosCompat.getEquippedCurios(player);
             if (curiosInv != null) {
                 for (int i = 0; i < curiosInv.getSlots(); i++) {
                     itemToPick = tryPickupIntoBag(curiosInv.getStackInSlot(i), player, itemToPick, entityItem, event);
@@ -204,7 +204,7 @@ public class PlayerEvents {
     }
 
     private static ItemStack tryPickupIntoBag(ItemStack bagStack, Player player, ItemStack itemToPick,
-            ItemEntity entityItem, EntityItemPickupEvent event) {
+            ItemEntity entityItem, ItemEntityPickupEvent.Pre event) {
         if (bagStack.isEmpty()) {
             return itemToPick;
         }
@@ -249,7 +249,7 @@ public class PlayerEvents {
 
             if (remainder.isEmpty()) {
                 entityItem.discard();
-                event.setCanceled(true);
+                event.setCanPickup(net.neoforged.neoforge.common.util.TriState.FALSE);
                 return null;
             }
 
@@ -294,7 +294,7 @@ public class PlayerEvents {
 
         // 检查Curios中的TF包
         if (tf.storage.platform.forge.compat.CuriosCompat.isLoaded()) {
-            net.minecraftforge.items.IItemHandler curiosInv = tf.storage.platform.forge.compat.CuriosCompat.getEquippedCurios(player);
+            net.neoforged.neoforge.items.IItemHandler curiosInv = tf.storage.platform.forge.compat.CuriosCompat.getEquippedCurios(player);
             if (curiosInv != null) {
                 for (int i = 0; i < curiosInv.getSlots(); i++) {
                     if (tryRestockFromBag(player, curiosInv.getStackInSlot(i), depletedStack, slot)) {

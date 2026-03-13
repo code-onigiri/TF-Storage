@@ -1,6 +1,6 @@
 package tf.storage.platform.forge.menu;
 
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,9 +15,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.wrapper.InvWrapper;
-import net.minecraftforge.items.wrapper.PlayerArmorInvWrapper;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.items.wrapper.PlayerArmorInvWrapper;
 import tf.storage.core.inventory.MergeSlotRange;
 import tf.storage.core.util.NBTHelper;
 import tf.storage.platform.forge.ModRegistry;
@@ -74,12 +74,12 @@ public class BagMenu extends BaseMenu {
     }
 
     // Client constructor
-    public BagMenu(int containerId, Inventory playerInventory, FriendlyByteBuf buf) {
+    public BagMenu(int containerId, Inventory playerInventory, RegistryFriendlyByteBuf buf) {
         this(containerId, playerInventory, readBagStack(playerInventory, buf));
     }
 
-    private static ItemStack readBagStack(Inventory playerInventory, FriendlyByteBuf buf) {
-        ItemStack stack = buf.readItem();
+    private static ItemStack readBagStack(Inventory playerInventory, RegistryFriendlyByteBuf buf) {
+        ItemStack stack = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
         if (!stack.isEmpty() && stack.getItem() instanceof TFBagItem) {
             return stack;
         }
@@ -206,11 +206,11 @@ public class BagMenu extends BaseMenu {
         }
 
         Level level = serverPlayer.level();
-        var recipe = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, this.craftMatrix, level);
+        var recipe = level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, this.craftMatrix.asCraftInput(), level);
 
         ItemStack result = ItemStack.EMPTY;
         if (recipe.isPresent()) {
-            result = recipe.get().assemble(this.craftMatrix, level.registryAccess());
+            result = recipe.get().value().assemble(this.craftMatrix.asCraftInput(), level.registryAccess());
         }
 
         this.craftResult.setItem(0, result);

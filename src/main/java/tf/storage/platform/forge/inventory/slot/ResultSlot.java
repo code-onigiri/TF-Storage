@@ -11,7 +11,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.ForgeHooks;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.event.EventHooks;
 
 /**
  * A slot for crafting results.
@@ -60,7 +62,7 @@ public class ResultSlot extends Slot {
     protected void checkTakeAchievements(ItemStack stack) {
         if (this.amountCrafted > 0) {
             stack.onCraftedBy(this.player.level(), this.player, this.amountCrafted);
-            net.minecraftforge.event.ForgeEventFactory.firePlayerCraftingEvent(this.player, stack, this.craftMatrix);
+            EventHooks.firePlayerCraftingEvent(this.player, stack, this.craftMatrix);
         }
 
         this.amountCrafted = 0;
@@ -74,20 +76,20 @@ public class ResultSlot extends Slot {
     public void onTake(Player player, ItemStack stack) {
         this.checkTakeAchievements(stack);
 
-        ForgeHooks.setCraftingPlayer(player);
+        CommonHooks.setCraftingPlayer(player);
         Level level = player.level();
         
         NonNullList<ItemStack> remainingItems = NonNullList.withSize(this.craftMatrix.getContainerSize(), ItemStack.EMPTY);
         
         // Get the recipe and its remaining items
-        Optional<CraftingRecipe> recipe = level.getRecipeManager()
-            .getRecipeFor(RecipeType.CRAFTING, this.craftMatrix, level);
+        Optional<RecipeHolder<CraftingRecipe>> recipe = level.getRecipeManager()
+            .getRecipeFor(RecipeType.CRAFTING, this.craftMatrix.asCraftInput(), level);
         
         if (recipe.isPresent()) {
-            remainingItems = recipe.get().getRemainingItems(this.craftMatrix);
+            remainingItems = recipe.get().value().getRemainingItems(this.craftMatrix.asCraftInput());
         }
         
-        ForgeHooks.setCraftingPlayer(null);
+        CommonHooks.setCraftingPlayer(null);
 
         for (int i = 0; i < remainingItems.size(); i++) {
             ItemStack stackInSlot = this.craftMatrix.getItem(i);
@@ -102,7 +104,7 @@ public class ResultSlot extends Slot {
                 if (stackInSlot.isEmpty()) {
                     this.craftMatrix.setItem(i, remainingItemsInSlot);
                 } else if (ItemStack.isSameItem(stackInSlot, remainingItemsInSlot) &&
-                           ItemStack.isSameItemSameTags(stackInSlot, remainingItemsInSlot)) {
+                           ItemStack.isSameItemSameComponents(stackInSlot, remainingItemsInSlot)) {
                     remainingItemsInSlot.grow(stackInSlot.getCount());
                     this.craftMatrix.setItem(i, remainingItemsInSlot);
                 } else if (!this.player.getInventory().add(remainingItemsInSlot)) {

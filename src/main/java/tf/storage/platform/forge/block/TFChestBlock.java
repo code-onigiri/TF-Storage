@@ -3,12 +3,14 @@ package tf.storage.platform.forge.block;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -23,11 +25,10 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraftforge.network.NetworkHooks;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraftforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 import tf.storage.core.util.StackHelper;
 
 /**
@@ -99,8 +100,8 @@ public class TFChestBlock extends Block implements EntityBlock {
     }
     
     @Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, 
-            InteractionHand hand, BlockHitResult hit) {
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
+            BlockHitResult hit) {
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }
@@ -108,7 +109,7 @@ public class TFChestBlock extends Block implements EntityBlock {
         BlockEntity be = level.getBlockEntity(pos);
         if (be instanceof TFChestBlockEntity tfChest) {
             if (player instanceof ServerPlayer serverPlayer) {
-                NetworkHooks.openScreen(serverPlayer, tfChest, buf -> buf.writeBlockPos(pos));
+                serverPlayer.openMenu(tfChest, buf -> buf.writeBlockPos(pos));
             }
             return InteractionResult.CONSUME;
         }
@@ -123,10 +124,10 @@ public class TFChestBlock extends Block implements EntityBlock {
         BlockEntity be = level.getBlockEntity(pos);
         if (be instanceof TFChestBlockEntity tfChest) {
             // 从物品NBT恢复数据
-            CompoundTag nbt = stack.getTag();
-            if (nbt != null && nbt.contains("BlockEntityTag")) {
-                tfChest.load(nbt.getCompound("BlockEntityTag"));
-            } else if (stack.hasCustomHoverName()) {
+            CustomData blockEntityData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+            if (blockEntityData != null) {
+                tfChest.loadAdditional(blockEntityData.copyTag(), level.registryAccess());
+            } else if (stack.get(DataComponents.CUSTOM_NAME) != null) {
                 tfChest.setCustomName(stack.getHoverName());
             }
             
@@ -162,7 +163,7 @@ public class TFChestBlock extends Block implements EntityBlock {
         if (be instanceof TFChestBlockEntity tfChest) {
             IItemHandler handler = tfChest.getBaseItemHandler();
             if (handler != null) {
-                return net.minecraftforge.items.ItemHandlerHelper.calcRedstoneFromInventory(handler);
+                return net.neoforged.neoforge.items.ItemHandlerHelper.calcRedstoneFromInventory(handler);
             }
         }
         return 0;

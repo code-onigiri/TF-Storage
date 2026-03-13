@@ -7,12 +7,15 @@ import java.util.UUID;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import com.google.common.collect.Sets;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.world.item.component.CustomData;
 
 /**
  * NBTHelper - 统一的 NBT 操作管理器
@@ -58,7 +61,15 @@ public class NBTHelper
             nbt = null;
         }
 
-        stack.setTag(nbt);
+        if (nbt == null)
+        {
+            stack.remove(DataComponents.CUSTOM_DATA);
+        }
+        else
+        {
+            stack.set(DataComponents.CUSTOM_DATA, CustomData.of(nbt));
+        }
+
         return stack;
     }
 
@@ -69,7 +80,8 @@ public class NBTHelper
     @Nullable
     public static CompoundTag getRootCompoundTag(@Nonnull ItemStack stack, boolean create)
     {
-        CompoundTag nbt = stack.getTag();
+        CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+        CompoundTag nbt = customData != null ? customData.getUnsafe() : null;
 
         if (create == false)
         {
@@ -80,7 +92,9 @@ public class NBTHelper
 
         {
             nbt = new CompoundTag();
-            stack.setTag(nbt);
+            stack.set(DataComponents.CUSTOM_DATA, CustomData.of(nbt));
+            CustomData created = stack.get(DataComponents.CUSTOM_DATA);
+            nbt = created != null ? created.getUnsafe() : nbt;
         }
 
         return nbt;
@@ -416,7 +430,7 @@ public class NBTHelper
     @Nonnull
     public static ItemStack loadItemStackFromTag(@Nonnull CompoundTag tag)
     {
-        ItemStack stack = ItemStack.of(tag);
+        ItemStack stack = ItemStack.parse(RegistryAccess.EMPTY, tag).orElse(ItemStack.EMPTY);
 
         if (tag.contains("ActualCount", Tag.TAG_INT))
         {
@@ -431,7 +445,11 @@ public class NBTHelper
     {
         if (stack.isEmpty() == false)
         {
-            stack.save(tag);
+            Tag saved = stack.save(RegistryAccess.EMPTY);
+            if (saved instanceof CompoundTag savedTag)
+            {
+                tag.merge(savedTag);
+            }
 
             if (stack.getCount() > 127)
             {

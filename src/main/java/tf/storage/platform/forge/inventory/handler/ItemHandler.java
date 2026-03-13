@@ -1,10 +1,13 @@
 package tf.storage.platform.forge.inventory.handler;
 
 import java.util.UUID;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.items.IItemHandler;
+import net.minecraft.world.item.component.CustomData;
+import net.neoforged.neoforge.items.IItemHandler;
 import tf.storage.platform.forge.item.TFUnitItem;
 import tf.storage.platform.forge.ModRegistry;
 import tf.storage.core.util.StackHelper;
@@ -81,8 +84,11 @@ public class ItemHandler extends BasicHandler {
 
             ItemStack stack = this.getContainerItemStack();
 
-            if (!stack.isEmpty() && stack.hasTag() && this.isCurrentlyAccessible()) {
-                this.deserializeNBT(stack.getTag());
+            if (!stack.isEmpty() && this.isCurrentlyAccessible()) {
+                CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
+                if (customData != null) {
+                    this.deserializeNBT(RegistryAccess.EMPTY, customData.copyTag());
+                }
             }
         }
     }

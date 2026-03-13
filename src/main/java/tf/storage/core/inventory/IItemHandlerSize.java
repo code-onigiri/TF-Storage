@@ -1,7 +1,7 @@
 package tf.storage.core.inventory;
 
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 
 /**
  * Interface for item handlers that support custom stack size limits.

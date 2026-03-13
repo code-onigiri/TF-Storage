@@ -23,3 +23,16 @@ run
 
 # Files from Forge MDK
 forge*changelog.txt
+
+# NeoForge run directories
+runs/
+
+# Nix/direnv
+.direnv/
+flake.lock
+
+# VSCode
+.vscode/
+
+# Env
+.envrc

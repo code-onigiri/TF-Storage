@@ -5,12 +5,12 @@ import it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.InputEvent;
-import net.minecraftforge.client.event.ScreenEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 import tf.storage.platform.forge.TFStorageMod;
 import tf.storage.platform.forge.client.screen.BagScreen;
 import tf.storage.platform.forge.config.TFStorageConfig;
@@ -27,7 +27,7 @@ import tf.storage.platform.forge.network.packets.ActionPacket;
  * 注意：这是纯客户端类，使用 @OnlyIn(Dist.CLIENT)
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = TFStorageMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
+@EventBusSubscriber(modid = TFStorageMod.MOD_ID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
 public class InputEvents {
     
     private static final Int2LongOpenHashMap KEY_PRESS_TIMES = new Int2LongOpenHashMap();

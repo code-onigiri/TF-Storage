@@ -7,7 +7,7 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 import tf.storage.core.inventory.MergeSlotRange;
 import tf.storage.platform.forge.ModRegistry;
 import tf.storage.platform.forge.block.TFChestBlock;

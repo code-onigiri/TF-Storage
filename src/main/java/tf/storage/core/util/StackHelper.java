@@ -13,11 +13,11 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import tf.storage.core.inventory.IItemHandlerSize;
-import net.minecraftforge.items.ItemHandlerHelper;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.minecraft.core.registries.BuiltInRegistries;
 import tf.storage.core.inventory.SlotRange;
 import tf.storage.platform.forge.TFStorageMod;
 
@@ -530,8 +530,8 @@ public class StackHelper
             }
             
             java.util.Comparator<ItemType> comparator = (t1, t2) -> {
-                ResourceLocation r1 = ForgeRegistries.ITEMS.getKey(t1.getStack().getItem());
-                ResourceLocation r2 = ForgeRegistries.ITEMS.getKey(t2.getStack().getItem());
+                ResourceLocation r1 = BuiltInRegistries.ITEM.getKey(t1.getStack().getItem());
+                ResourceLocation r2 = BuiltInRegistries.ITEM.getKey(t2.getStack().getItem());
                 String s1 = r1 != null ? r1.toString() : "";
                 String s2 = r2 != null ? r2.toString() : "";
                 return s1.compareTo(s2);
@@ -601,7 +601,7 @@ public class StackHelper
 
     public static boolean isSameItem(ItemStack stack1, ItemStack stack2)
     {
-        return ItemHandlerHelper.canItemStacksStack(stack1, stack2);
+        return ItemStack.isSameItemSameComponents(stack1, stack2);
     }
 
     public static enum InvResult

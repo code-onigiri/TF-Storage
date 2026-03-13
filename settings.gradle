@@ -1,34 +1,27 @@
 pluginManagement {
     repositories {
+        maven { url = 'https://maven.neoforged.net/releases' }
         gradlePluginPortal()
-        maven {
-            name = 'MinecraftForge'
-            url = 'https://maven.minecraftforge.net/'
-        }
-        maven {
-            name = 'ParchmentMC'
-            url = 'https://maven.parchmentmc.org'
-        }
     }
 }
 
 plugins {
-    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.7.0'
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.8.0'
 }
 
-if (file('Curios-1.20.x').exists()) {
+if (file('Curios-1.21.x').exists()) {
     include 'curios'
-    project(':curios').projectDir = file('Curios-1.20.x')
+    project(':curios').projectDir = file('Curios-1.21.x')
 }
 
-def jeiDir = file('JustEnoughItems-1.20.1')
+def jeiDir = file('JustEnoughItems-1.21.1')
 if (jeiDir.exists() && providers.gradleProperty('jei_include_build').isPresent()) {
-    def mcVersion = providers.gradleProperty('minecraft_version').getOrElse('1.20.1')
+    def mcVersion = providers.gradleProperty('minecraft_version').getOrElse('1.21.1')
     includeBuild(jeiDir) {
         dependencySubstitution {
             substitute module("mezz.jei:jei-${mcVersion}-common-api") using project(":CommonApi")
-            substitute module("mezz.jei:jei-${mcVersion}-forge-api") using project(":ForgeApi")
-            substitute module("mezz.jei:jei-${mcVersion}-forge") using project(":Forge")
+            substitute module("mezz.jei:jei-${mcVersion}-neoforge-api") using project(":NeoForgeApi")
+            substitute module("mezz.jei:jei-${mcVersion}-neoforge") using project(":NeoForge")
         }
     }
 }

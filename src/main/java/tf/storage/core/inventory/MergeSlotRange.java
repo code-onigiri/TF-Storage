@@ -1,6 +1,6 @@
 package tf.storage.core.inventory;
 
-import net.minecraftforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandler;
 
 /**
  * MergeSlotRange - 合并槽位范围管理类

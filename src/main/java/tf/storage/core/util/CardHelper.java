@@ -1,12 +1,15 @@
 package tf.storage.core.util;
 
 import java.util.List;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.component.CustomData;
 
 /**
  * CardHelper - 存储卡操作工具类
@@ -98,7 +101,11 @@ public class CardHelper
                 if (isTFUnit(existing))
                 {
                     moduleTag.remove("tag");
-                    memoryCardStack.save(moduleTag);
+                    Tag saved = memoryCardStack.save(RegistryAccess.EMPTY);
+                    if (saved instanceof CompoundTag savedTag)
+                    {
+                        moduleTag.merge(savedTag);
+                    }
                     moduleTag.putByte("Slot", (byte)selected);
                     return true;
                 }
@@ -108,7 +115,11 @@ public class CardHelper
         if (!memoryCardStack.isEmpty())
         {
             CompoundTag newTag = new CompoundTag();
-            memoryCardStack.save(newTag);
+            Tag saved = memoryCardStack.save(RegistryAccess.EMPTY);
+            if (saved instanceof CompoundTag savedTag)
+            {
+                newTag.merge(savedTag);
+            }
             newTag.putByte("Slot", (byte)selected);
             nbtTagList.add(newTag);
             return true;
@@ -136,12 +147,18 @@ public class CardHelper
 
     public static int getStoredMemoryCardSelection(ItemStack containerStack, int maxMemoryCards)
     {
-        if (containerStack.isEmpty() || containerStack.getTag() == null)
+        if (containerStack.isEmpty())
         {
             return 0;
         }
 
-        int selected = containerStack.getTag().getByte("SelectedMemoryCard");
+        CustomData customData = containerStack.get(DataComponents.CUSTOM_DATA);
+        if (customData == null)
+        {
+            return 0;
+        }
+
+        int selected = customData.copyTag().getByte("SelectedMemoryCard");
 
         return Math.min(selected, maxMemoryCards - 1);
     }
@@ -164,7 +181,7 @@ public class CardHelper
     {
         if (stack.isEmpty()) return false;
         
-        ResourceLocation rl = ForgeRegistries.ITEMS.getKey(stack.getItem());
+        ResourceLocation rl = BuiltInRegistries.ITEM.getKey(stack.getItem());
         if (rl == null) return false;
 
         // 允许所有 tfunit_* 作为存储卡

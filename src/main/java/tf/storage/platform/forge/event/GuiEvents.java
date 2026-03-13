@@ -3,14 +3,14 @@ package tf.storage.platform.forge.event;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.ScreenEvent;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
-import net.minecraftforge.client.event.RenderGuiOverlayEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ScreenEvent;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.bus.api.SubscribeEvent;
 import tf.storage.platform.forge.TFStorageMod;
 import tf.storage.platform.forge.client.screen.BagScreen;
 import tf.storage.platform.forge.item.TFBagItem;
@@ -26,7 +26,7 @@ import tf.storage.platform.forge.network.packets.OpenBagPacket;
  * Note: This is a client-only class, using @OnlyIn(Dist.CLIENT)
  */
 @OnlyIn(Dist.CLIENT)
-@Mod.EventBusSubscriber(modid = TFStorageMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
+@EventBusSubscriber(modid = TFStorageMod.MOD_ID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
 public class GuiEvents {
     
     private static final GuiEvents INSTANCE = new GuiEvents();
@@ -90,11 +90,11 @@ public class GuiEvents {
      * RenderGuiOverlayEvent - Hide potion effects when TF bag is open
      */
     @SubscribeEvent
-    public static void onRenderGuiOverlayPre(RenderGuiOverlayEvent.Pre event) {
+    public static void onRenderGuiOverlayPre(RenderGuiLayerEvent.Pre event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.screen instanceof BagScreen) {
             // Hide potion effects in the top-right corner when TF bag is open
-            if (event.getOverlay().id().equals(VanillaGuiOverlay.POTION_ICONS.id())) {
+            if (event.getName().equals(VanillaGuiLayers.EFFECTS)) {
                 event.setCanceled(true);
             }
         }
@@ -105,8 +105,8 @@ public class GuiEvents {
      * Used for delayed TF bag reopening
      */
     @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase == TickEvent.Phase.END) {
+    public static void onClientTick(ClientTickEvent.Post event) {
+        if (true) {
             GuiEvents guiEvents = instance();
             
             if (guiEvents.reopenBagDelay >= 0) {
