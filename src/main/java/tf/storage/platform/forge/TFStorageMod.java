@@ -14,6 +14,13 @@ import tf.storage.platform.forge.client.screen.ChestScreen;
 import tf.storage.platform.forge.config.TFStorageConfig;
 import tf.storage.platform.forge.network.ModNetworking;
 
+
+/**
+ * TF Storage - 主模组类
+ * 
+ * @author TinyFish3714
+ * @version 1.21.1-1.0.0
+ */
 @Mod(TFStorageMod.MOD_ID)
 public class TFStorageMod {
 

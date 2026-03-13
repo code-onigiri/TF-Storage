@@ -238,6 +238,7 @@ public class BagScreen extends AbstractContainerScreen<BagMenu> implements Butto
             guiGraphics.blit(WIDGETS, x, this.topPos + 153, 32, 32, 12, 12, WIDGETS_SIZE, WIDGETS_SIZE);
         }
         int xOff = this.leftPos + 51 + (this.menu.getBagTier() == 1 ? 40 : 0);
+        //The numbers and values are different from version 1.20.1, but it worked out, so I'll leave it at that.
         InventoryScreen.renderEntityInInventoryFollowsMouse(guiGraphics, xOff - 24, this.topPos - 4, xOff + 24, this.topPos + 56, 30, 0.0625F, (float) mouseX, (float) mouseY, this.minecraft.player);
     }
 

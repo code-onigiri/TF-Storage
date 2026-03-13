@@ -43,6 +43,8 @@ public class PreserveNbtRecipe extends ShapedRecipe {
 
         for (int i = 0; i < input.size(); i++) {
             ItemStack stack = input.getItem(i);
+            // 检查输入物品和输出物品是否都是TFUnitItem类型，并且输入物品有Component数据
+            // 这样可以支持TFUnitItem在不同等级之间升级时继承Component数据
             if (!stack.isEmpty() && stack.get(DataComponents.CUSTOM_DATA) != null && stack.getItem() instanceof TFUnitItem && result.getItem() instanceof TFUnitItem) {
                 CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
                 if (customData != null) {

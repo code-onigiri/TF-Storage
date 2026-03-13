@@ -29,6 +29,12 @@ import tf.storage.platform.forge.ModRegistry;
 import tf.storage.platform.forge.inventory.handler.ItemHandler;
 import tf.storage.platform.forge.network.GuiActions;
 
+/**
+ * TFChestBlockEntity - TF箱子方块实体
+ * 管理存储卡槽位和物品存储
+ * 
+ * 适配 Minecraft 1.21.1
+ */
 public class TFChestBlockEntity extends BlockEntity implements Nameable, MenuProvider {
 
     public static final int MAX_MEMORY_CARDS = 4;
