@@ -9,9 +9,10 @@ import mezz.jei.api.recipe.transfer.IRecipeTransferInfo;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import tf.storage.platform.forge.menu.BagMenu;
 
-public class BagMenuRecipeTransferInfo implements IRecipeTransferInfo<BagMenu, CraftingRecipe> {
+public class BagMenuRecipeTransferInfo implements IRecipeTransferInfo<BagMenu, RecipeHolder<CraftingRecipe>> {
 
     @Override
     public Class<? extends BagMenu> getContainerClass() {
@@ -24,17 +25,17 @@ public class BagMenuRecipeTransferInfo implements IRecipeTransferInfo<BagMenu, C
     }
 
     @Override
-    public RecipeType<CraftingRecipe> getRecipeType() {
+    public RecipeType<RecipeHolder<CraftingRecipe>> getRecipeType() {
         return RecipeTypes.CRAFTING;
     }
 
     @Override
-    public boolean canHandle(BagMenu container, CraftingRecipe recipe) {
+    public boolean canHandle(BagMenu container, RecipeHolder<CraftingRecipe> recipe) {
         return true;
     }
 
     @Override
-    public List<Slot> getRecipeSlots(BagMenu container, CraftingRecipe recipe) {
+    public List<Slot> getRecipeSlots(BagMenu container, RecipeHolder<CraftingRecipe> recipe) {
         int start = container.getCraftingSlotStart();
         int count = container.getCraftingSlotCount();
         List<Slot> slots = new ArrayList<>(count);
@@ -45,7 +46,7 @@ public class BagMenuRecipeTransferInfo implements IRecipeTransferInfo<BagMenu, C
     }
 
     @Override
-    public List<Slot> getInventorySlots(BagMenu container, CraftingRecipe recipe) {
+    public List<Slot> getInventorySlots(BagMenu container, RecipeHolder<CraftingRecipe> recipe) {
         List<Slot> slots = new ArrayList<>();
         int customStart = container.getCustomInventorySlotStart();
         int customCount = container.getCustomInventorySlotCount();

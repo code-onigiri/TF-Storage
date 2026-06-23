@@ -200,7 +200,7 @@ public class BagScreen extends AbstractContainerScreen<BagMenu> implements Butto
             int invSize = bagInv.getSlots();
             for (int i = 0; i < invSize; i++) {
                 Slot slot = this.menu.getSlot(i);
-                guiGraphics.blit(WIDGETS, this.leftPos + slot.x - 1, this.topPos + slot.y - 1, 46, 0, 18, 18, WIDGETS_SIZE, WIDGETS_SIZE);
+                guiGraphics.blit(WIDGETS, this.leftPos + slot.x, this.topPos + slot.y + 1, 46, 0, 18, 18, WIDGETS_SIZE, WIDGETS_SIZE);
             }
         }
         int selectedIndex = this.menu.getSelectedMemoryCardIndex();
@@ -210,7 +210,7 @@ public class BagScreen extends AbstractContainerScreen<BagMenu> implements Butto
                 int invSize = bagInv.getSlots();
                 for (int i = 0; i < invSize; i++) {
                     Slot slot = this.menu.getSlot(i);
-                    guiGraphics.blit(WIDGETS, this.leftPos + slot.x - 1, this.topPos + slot.y - 1, 46, 0, 18, 18, WIDGETS_SIZE, WIDGETS_SIZE);
+                    guiGraphics.blit(WIDGETS, this.leftPos + slot.x, this.topPos + slot.y + 1, 46, 0, 18, 18, WIDGETS_SIZE, WIDGETS_SIZE);
                 }
             }
         }
@@ -218,18 +218,18 @@ public class BagScreen extends AbstractContainerScreen<BagMenu> implements Butto
         if (this.minecraft.player != null && memoryCardInv != null && !memoryCardInv.isAccessibleBy(this.minecraft.player)) {
             int slots = memoryCardInv.getSlots();
             for (int i = 0; i < slots; i++) {
-                guiGraphics.blit(WIDGETS, this.firstMemoryCardSlotX - 1 + i * 18, this.firstMemoryCardSlotY - 1, 46, 0, 18, 18, WIDGETS_SIZE, WIDGETS_SIZE);
+                guiGraphics.blit(WIDGETS, this.firstMemoryCardSlotX + i * 18, this.firstMemoryCardSlotY + 1, 46, 0, 18, 18, WIDGETS_SIZE, WIDGETS_SIZE);
             }
         }
         int index = this.menu.getSelectedMemoryCardIndex();
         if (index >= 0) {
-            guiGraphics.blit(WIDGETS, this.firstMemoryCardSlotX - 1 + index * 18, this.firstMemoryCardSlotY, 46, 18, 18, 18, WIDGETS_SIZE, WIDGETS_SIZE);
-            guiGraphics.blit(WIDGETS, this.firstMemoryCardSlotX + 4 + index * 18, this.firstMemoryCardSlotY + 20, 56, 48, 8, 8, WIDGETS_SIZE, WIDGETS_SIZE);
+            guiGraphics.blit(WIDGETS, this.firstMemoryCardSlotX + index * 18, this.firstMemoryCardSlotY + 2, 46, 18, 18, 18, WIDGETS_SIZE, WIDGETS_SIZE);
+            guiGraphics.blit(WIDGETS, this.firstMemoryCardSlotX + 5 + index * 18, this.firstMemoryCardSlotY + 22, 56, 48, 8, 8, WIDGETS_SIZE, WIDGETS_SIZE);
         }
         for (int i = 0; i < 4; i++) {
             if (this.menu.getMemoryCardStack(i).isEmpty()) {
-                guiGraphics.blit(WIDGETS, this.firstMemoryCardSlotX - 1 + i * 18, this.firstMemoryCardSlotY - 1, 46, 0, 18, 18, WIDGETS_SIZE, WIDGETS_SIZE);
-                guiGraphics.blit(WIDGETS, this.firstMemoryCardSlotX + 1 + i * 18, this.firstMemoryCardSlotY + 1, 32, 48, 16, 16, WIDGETS_SIZE, WIDGETS_SIZE);
+                guiGraphics.blit(WIDGETS, this.firstMemoryCardSlotX + i * 18, this.firstMemoryCardSlotY + 1, 46, 0, 18, 18, WIDGETS_SIZE, WIDGETS_SIZE);
+                guiGraphics.blit(WIDGETS, this.firstMemoryCardSlotX + 2 + i * 18, this.firstMemoryCardSlotY + 3, 32, 48, 16, 16, WIDGETS_SIZE, WIDGETS_SIZE);
             }
         }
         ItemStack modularStack = this.menu.getContainerItem();
@@ -238,8 +238,8 @@ public class BagScreen extends AbstractContainerScreen<BagMenu> implements Butto
             guiGraphics.blit(WIDGETS, x, this.topPos + 153, 32, 32, 12, 12, WIDGETS_SIZE, WIDGETS_SIZE);
         }
         int xOff = this.leftPos + 51 + (this.menu.getBagTier() == 1 ? 40 : 0);
-        //The numbers and values are different from version 1.20.1, but it worked out, so I'll leave it at that.
-        InventoryScreen.renderEntityInInventoryFollowsMouse(guiGraphics, xOff - 24, this.topPos - 4, xOff + 24, this.topPos + 56, 30, 0.0625F, (float) mouseX, (float) mouseY, this.minecraft.player);
+        int playerPreviewTop = this.menu.getBagTier() == 1 ? 13 : 14;
+        InventoryScreen.renderEntityInInventoryFollowsMouse(guiGraphics, xOff - 24, this.topPos + playerPreviewTop, xOff + 24, this.topPos + playerPreviewTop + 70, 30, 0.0625F, (float) mouseX, (float) mouseY, this.minecraft.player);
     }
 
     @Override
@@ -252,7 +252,7 @@ public class BagScreen extends AbstractContainerScreen<BagMenu> implements Butto
     private void updatePositions() {
         Slot firstSlot = this.menu.getSlot(0);
         this.firstMemoryCardSlotX = this.leftPos + firstSlot.x + 5 * 18;
-        this.firstMemoryCardSlotY = this.topPos + firstSlot.y - 32;
+        this.firstMemoryCardSlotY = this.topPos + (this.menu.getBagTier() == 1 ? 87 : 88);
         createButtons();
         this.lastGuiLeft = this.leftPos;
         this.lastGuiTop = this.topPos;

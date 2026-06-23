@@ -135,7 +135,7 @@ public class BagMenu extends BaseMenu {
 
         // Memory card slots
         int memCardPosX = xOff + 90;
-        int memCardPosY = 69;
+        int memCardPosY = this.getBagTier() == 1 ? 87 : 88;
         IItemHandler memoryCardInv = this.inventoryItemWithMemoryCards.getMemoryCardInventory();
         int memoryCardSlots = memoryCardInv.getSlots();
         this.addMergeSlotRangePlayerToExt(this.slots.size(), memoryCardSlots);
